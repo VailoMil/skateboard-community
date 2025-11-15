@@ -1,0 +1,125 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Главная - Скейтборд Сообщество{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    Добро пожаловать в Скейтборд Сообщество!
+</div>
+
+<div class="subtitle">
+    Сергей Демин - Группа ПИ-231
+</div>
+
+<div style="text-align: center; margin-bottom: 2rem;">
+    <p style="font-size: 1.1rem; color: #4a5568; margin-bottom: 2rem;">
+        Присоединяйтесь к нашему сообществу скейтбордистов!<br>
+        Участвуйте в экзаменах, совершенствуйте свои навыки и находите новых друзей.
+    </p>
+    
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{% url 'sdexam' %}" class="btn btn-primary">📚 Смотреть экзамены</a>
+        {% if not user.is_authenticated %}
+            <a href="{% url 'register' %}" class="btn btn-success">🚀 Зарегистрироваться</a>
+            <a href="{% url 'login' %}" class="btn btn-secondary">🔑 Войти</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+<div class="exam-card">
+    <h2 style="color: #2d3748; margin-bottom: 1rem;">Доступные экзамены</h2>
+    <p style="color: #4a5568;">
+        Перейдите в раздел экзаменов, чтобы записаться на интересующие вас мероприятия и проверить свои навыки!
+    </p>
+    <div style="margin-top: 1rem;">
+        <a href="{% url 'sdexam' %}" class="btn btn-primary">Перейти к экзаменам</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+community/templates/community/sdexam.html
+
+html
+{% extends 'community/base.html' %}
+
+{% block title %}Экзамены - Скейтборд Сообщество{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Экзамены Скейтборд Сообщества</h1>
+<div class="subtitle">Назаров Тимур - Группа 231-321</div>
+
+{% if exams %}
+    {% for exam in exams %}
+    <div class="exam-card">
+        <h2 class="exam-title">{{ exam.name }}</h2>
+        
+        <div class="exam-info">
+            <div class="info-item">
+                <div class="info-label">📅 Дата создания:</div>
+                <div class="info-value">{{ exam.created_date|date:"d.m.Y H:i" }}</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">🎯 Дата проведения:</div>
+                <div class="info-value">{{ exam.exam_date|date:"d.m.Y H:i" }}</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">📊 Статус:</div>
+                <div class="info-value">
+                    {% if exam.is_public %}
+                        <span style="color: #48bb78;">✅ Опубликовано</span>
+                    {% else %}
+                        <span style="color: #e53e3e;">❌ Не опубликовано</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if exam.image %}
+        <div style="margin: 1rem 0;">
+            <div class="info-label">🖼️ Изображение задания:</div>
+            <img src="{{ exam.image.url }}" alt="{{ exam.name }}" style="max-width: 300px; border-radius: 8px; margin-top: 0.5rem;">
+        </div>
+        {% endif %}
+
+        {% if exam.users.all %}
+        <div class="user-list">
+            <div class="info-label">👥 Зарегистрированные пользователи:</div>
+            {% for user in exam.users.all %}
+            <div class="user-item">{{ user.username }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="action-buttons">
+            {% if user.is_authenticated %}
+                {% if exam.id in user_registrations %}
+                    <form method="post" action="{% url 'unregister_exam' exam.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">❌ Отменить запись</button>
+                    </form>
+                    <span class="btn btn-success" style="background: #48bb78; cursor: default;">✅ Вы записаны</span>
+                {% else %}
+                    <form method="post" action="{% url 'register_exam' exam.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">📝 Записаться на экзамен</button>
+                    </form>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-secondary">🔑 Войдите, чтобы записаться</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="exam-card" style="text-align: center;">
+        <h2 style="color: #4a5568;">😔 Нет доступных экзаменов</h2>
+        <p style="color: #718096; margin-top: 1rem;">
+            В данный момент нет опубликованных экзаменов.<br>
+            Пожалуйста, проверьте позже или свяжитесь с администратором.
+        </p>
+    </div>
+{% endif %}
+{% endblock %}

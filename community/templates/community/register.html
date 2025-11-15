@@ -1,0 +1,33 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Регистрация - Скейтборд Сообщество{% endblock %}
+
+{% block content %}
+<div class="auth-form">
+    <h2 style="text-align: center; color: #2d3748; margin-bottom: 2rem;">Регистрация</h2>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div style="color: #e53e3e; font-size: 0.875rem; margin-top: 0.25rem;">
+                {{ field.errors }}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Зарегистрироваться</button>
+    </form>
+    
+    <div style="text-align: center; margin-top: 1rem;">
+        <p style="color: #718096;">
+            Уже есть аккаунт? <a href="{% url 'login' %}" style="color: #667eea;">Войдите здесь</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
