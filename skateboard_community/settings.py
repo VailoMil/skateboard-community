@@ -144,3 +144,17 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
+LOGIN_URL = '/login/'
+# Настройки email для разработки
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# Или для файлового бэкенда:
+# EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
+# EMAIL_FILE_PATH = '/tmp/app-messages'  # путь к файлам с email
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'tumik.nazarov@gmail.com'
+EMAIL_HOST_PASSWORD = 'mlcz brvl aydg yewa'  #пароль приложения
+DEFAULT_FROM_EMAIL = 'tumik.nazarov@gmail.com'

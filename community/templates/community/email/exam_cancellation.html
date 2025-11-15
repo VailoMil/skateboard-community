@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #f56565; color: white; padding: 20px; text-align: center; }
+        .content { background: #f7fafc; padding: 20px; }
+        .exam-info { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; }
+        .footer { text-align: center; padding: 20px; color: #718096; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Скейтборд Сообщество</h1>
+        </div>
+        
+        <div class="content">
+            <h2>Отмена записи на экзамен</h2>
+            <p>Здравствуйте, <strong>{{ user.username }}</strong>!</p>
+            <p>Вы отменили запись на экзамен:</p>
+            
+            <div class="exam-info">
+                <h3>{{ exam.name }}</h3>
+                <p><strong>📅 Дата проведения:</strong> {{ exam.exam_date|date:"d.m.Y H:i" }}</p>
+                <p><strong>📍 Статус:</strong> ❌ Запись отменена</p>
+            </div>
+            
+            <p>Если это произошло случайно, вы можете записаться снова на нашем сайте.</p>
+        </div>
+        
+        <div class="footer">
+            <p>С уважением,<br>Команда Скейтборд Сообщества</p>
+        </div>
+    </div>
+</body>
+</html>

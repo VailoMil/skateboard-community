@@ -1,60 +1,82 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.contrib import messages
-from .models import sdexam, ExamRegistration
-from django.contrib.auth.forms import UserCreationForm
-from django.urls import reverse_lazy
-from django.views.generic import CreateView
+{% extends 'community/base.html' %}
 
-class RegisterView(CreateView):
-    form_class = UserCreationForm
-    success_url = reverse_lazy('login')
-    template_name = 'community/register.html'
+{% block title %}Экзамены - Скейтборд Сообщество{% endblock %}
 
-def home(request):
-    exams = sdexam.objects.filter(is_public=True)
-    context = {
-        'exams': exams,
-        'fio': 'Сергей Демин',
-        'group': 'ПИ-231'
-    }
-    return render(request, 'community/home.html', context)
+{% block content %}
+<h1 class="page-title">Экзамены Скейтборд Сообщества</h1>
+<div class="subtitle">Назаров Тимур - Группа 231-321</div>
 
-def sdexam_view(request):
-    exams = sdexam.objects.filter(is_public=True)
-    user_registrations = []
-    
-    if request.user.is_authenticated:
-        user_registrations = ExamRegistration.objects.filter(user=request.user).values_list('exam_id', flat=True)
-    
-    context = {
-        'exams': exams,
-        'fio': 'Сергей Демин',
-        'group': 'ПИ-231',
-        'user_registrations': user_registrations
-    }
-    return render(request, 'community/sdexam.html', context)
+{% if exams %}
+    {% for exam in exams %}
+    <div class="exam-card">
+        <h2 class="exam-title">{{ exam.name }}</h2>
+        
+        <div class="exam-info">
+            <div class="info-item">
+                <div class="info-label">📅 Дата создания:</div>
+                <div class="info-value">{{ exam.created_date|date:"d.m.Y H:i" }}</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">🎯 Дата проведения:</div>
+                <div class="info-value">{{ exam.exam_date|date:"d.m.Y H:i" }}</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">📊 Статус:</div>
+                <div class="info-value">
+                    {% if exam.is_public %}
+                        <span style="color: #48bb78;">✅ Опубликовано</span>
+                    {% else %}
+                        <span style="color: #e53e3e;">❌ Не опубликовано</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
 
-@login_required
-def register_for_exam(request, exam_id):
-    exam = get_object_or_404(sdexam, id=exam_id, is_public=True)
-    
-    # Проверяем, не записан ли уже пользователь
-    if ExamRegistration.objects.filter(user=request.user, exam=exam).exists():
-        messages.warning(request, 'Вы уже записаны на этот экзамен!')
-    else:
-        ExamRegistration.objects.create(user=request.user, exam=exam)
-        messages.success(request, f'Вы успешно записались на экзамен "{exam.name}"!')
-    
-    return redirect('sdexam')
+        {% if exam.image %}
+        <div style="margin: 1rem 0;">
+            <div class="info-label">🖼️ Изображение задания:</div>
+            <img src="{{ exam.image.url }}" alt="{{ exam.name }}" style="max-width: 300px; border-radius: 8px; margin-top: 0.5rem;">
+        </div>
+        {% endif %}
 
-@login_required
-def unregister_from_exam(request, exam_id):
-    exam = get_object_or_404(sdexam, id=exam_id)
-    
-    registration = ExamRegistration.objects.filter(user=request.user, exam=exam)
-    if registration.exists():
-        registration.delete()
-        messages.success(request, f'Вы отменили запись на экзамен "{exam.name}"!')
-    
-    return redirect('sdexam')
+        {% if exam.users.all %}
+        <div class="user-list">
+            <div class="info-label">👥 Зарегистрированные пользователи:</div>
+            {% for user in exam.users.all %}
+            <div class="user-item">{{ user.username }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="action-buttons">
+            {% if user.is_authenticated %}
+                {% if exam.id in user_registrations %}
+                    <form method="post" action="{% url 'unregister_exam' exam.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">❌ Отменить запись</button>
+                    </form>
+                    <span class="btn btn-success" style="background: #48bb78; cursor: default;">✅ Вы записаны</span>
+                {% else %}
+                    <form method="post" action="{% url 'register_exam' exam.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">📝 Записаться на экзамен</button>
+                    </form>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-secondary">🔑 Войдите, чтобы записаться</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="exam-card" style="text-align: center;">
+        <h2 style="color: #4a5568;">😔 Нет доступных экзаменов</h2>
+        <p style="color: #718096; margin-top: 1rem;">
+            В данный момент нет опубликованных экзаменов.<br>
+            Пожалуйста, проверьте позже или свяжитесь с администратором.
+        </p>
+    </div>
+{% endif %}
+{% endblock %}
